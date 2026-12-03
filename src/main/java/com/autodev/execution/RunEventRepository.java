@@ -1,0 +1,1 @@
+package com.autodev.execution;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface RunEventRepository extends JpaRepository<RunEventEntity,UUID>{List<RunEventEntity> findByRunIdOrderByCreatedAtAsc(UUID runId);}

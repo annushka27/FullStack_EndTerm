@@ -1,0 +1,9 @@
+package com.autodev.planning;
+import com.autodev.task.*;import com.fasterxml.jackson.databind.ObjectMapper;import org.junit.jupiter.api.Test;import org.springframework.web.server.ResponseStatusException;import java.time.Instant;import java.util.*;import static org.assertj.core.api.Assertions.*;import static org.mockito.Mockito.*;
+class TaskPlannerServiceTest {
+ private final TaskRepository repo=mock(TaskRepository.class);private final TaskPlannerService service=new TaskPlannerService(repo,new ObjectMapper());private final ObjectMapper mapper=new ObjectMapper();
+ @Test void prerequisiteWinsOverHigherPriorityDependent(){UUID p=UUID.randomUUID();when(repo.findByProjectIdOrderByCreatedAtAsc(p)).thenReturn(List.of(task("TASK-B",1,List.of("TASK-A")),task("TASK-A",5,List.of())));assertThat(service.plan(p)).extracting(TaskPlanItem::taskId).containsExactly("TASK-A","TASK-B");}
+ @Test void priorityOrdersReadyTasks(){UUID p=UUID.randomUUID();when(repo.findByProjectIdOrderByCreatedAtAsc(p)).thenReturn(List.of(task("B",3,List.of()),task("A",1,List.of())));assertThat(service.plan(p)).extracting(TaskPlanItem::taskId).containsExactly("A","B");}
+ @Test void rejectsCycles(){UUID p=UUID.randomUUID();when(repo.findByProjectIdOrderByCreatedAtAsc(p)).thenReturn(List.of(task("A",1,List.of("B")),task("B",1,List.of("A"))));assertThatThrownBy(()->service.plan(p)).isInstanceOf(ResponseStatusException.class).hasMessageContaining("cycle");}
+ private TaskEntity task(String id,int priority,List<String> prerequisites){TaskEntity t=new TaskEntity();t.setExternalId(id);t.setTitle(id);t.setPriority(priority);t.setPrerequisitesJson(mapper.valueToTree(prerequisites).toString());try{var f=TaskEntity.class.getDeclaredField("createdAt");f.setAccessible(true);f.set(t,Instant.now());}catch(Exception ignored){}return t;}
+}

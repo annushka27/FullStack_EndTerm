@@ -1,0 +1,1 @@
+package com.autodev.execution;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface RunRepository extends JpaRepository<RunEntity,UUID>{List<RunEntity> findByProjectIdOrderByCreatedAtDesc(UUID projectId);boolean existsByProjectIdAndTaskIdAndStatusIn(UUID projectId,String taskId,Collection<RunStatus> statuses);}
