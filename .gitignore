@@ -1,0 +1,10 @@
+target/
+.idea/
+.vscode/
+*.iml
+*.log
+data/
+.env
+.autodev-workspaces/
+node_modules/
+dist/
