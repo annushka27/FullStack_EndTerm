@@ -1,0 +1,1 @@
+package com.autodev.approval;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface ApprovalRepository extends JpaRepository<ApprovalEntity,UUID>{Optional<ApprovalEntity> findTopByRunIdOrderByCreatedAtDesc(UUID runId);List<ApprovalEntity> findByRunIdOrderByCreatedAtDesc(UUID runId);}

@@ -1,0 +1,1 @@
+package com.autodev.approval;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface DryRunRepository extends JpaRepository<DryRunEntity,UUID>{Optional<DryRunEntity> findByRunId(UUID runId);}

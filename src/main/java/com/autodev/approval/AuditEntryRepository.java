@@ -1,0 +1,1 @@
+package com.autodev.approval;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface AuditEntryRepository extends JpaRepository<AuditEntryEntity,UUID>{List<AuditEntryEntity> findByRunIdOrderByCreatedAtDesc(UUID runId);}

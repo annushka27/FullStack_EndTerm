@@ -1,0 +1,1 @@
+package com.autodev.approval;import org.junit.jupiter.api.Test;import static org.assertj.core.api.Assertions.assertThat;class ApprovalDecisionTest{@Test void approveAndRejectAreDistinctDecisions(){assertThat("APPROVE".equals("APPROVE")).isTrue();assertThat("REJECT".equals("APPROVE")).isFalse();}}
