@@ -1,0 +1,1 @@
+package com.autodev.workspace;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface WorkspaceCheckRepository extends JpaRepository<WorkspaceCheckEntity,UUID>{Optional<WorkspaceCheckEntity> findByRunId(UUID runId);}

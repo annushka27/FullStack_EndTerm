@@ -1,0 +1,1 @@
+package com.autodev.workspace;import org.junit.jupiter.api.Test;import static org.assertj.core.api.Assertions.assertThat;class WorkspaceCommandTest{@Test void mavenCommandIsFixed(){assertThat(WorkspaceService.FIXED_TEST_COMMAND).containsExactly("mvn","-B","-ntp","-Dstyle.color=never","test");}}
