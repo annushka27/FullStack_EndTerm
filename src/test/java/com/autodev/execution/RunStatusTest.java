@@ -1,0 +1,1 @@
+package com.autodev.execution;import org.junit.jupiter.api.Test;import static org.assertj.core.api.Assertions.assertThat;class RunStatusTest{@Test void statesCoverQueuedActiveAndTerminal(){assertThat(RunStatus.values()).contains(RunStatus.QUEUED,RunStatus.RUNNING,RunStatus.SUCCEEDED,RunStatus.FAILED,RunStatus.CANCELLED);}}
