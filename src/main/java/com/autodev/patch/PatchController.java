@@ -1,0 +1,2 @@
+package com.autodev.patch;import org.springframework.web.bind.annotation.*;import java.util.UUID;
+@RestController @RequestMapping("/api/runs/{runId}/patch") public class PatchController {private final PatchService service;public PatchController(PatchService s){service=s;}@PostMapping public PatchEntity generate(@PathVariable UUID runId){return service.generate(runId);}@GetMapping public PatchEntity get(@PathVariable UUID runId){return service.get(runId);}}

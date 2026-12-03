@@ -1,0 +1,1 @@
+package com.autodev.patch;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface PatchRepository extends JpaRepository<PatchEntity,UUID>{Optional<PatchEntity> findByRunId(UUID runId);}
