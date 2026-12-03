@@ -1,0 +1,2 @@
+package com.autodev.planning;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController @RequestMapping("/api/projects/{projectId}/plan") public class TaskPlanController {private final TaskPlannerService planner;public TaskPlanController(TaskPlannerService p){planner=p;}@GetMapping public List<TaskPlanItem> plan(@PathVariable UUID projectId){return planner.plan(projectId);}}

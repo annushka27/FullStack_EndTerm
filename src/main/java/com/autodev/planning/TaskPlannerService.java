@@ -1,0 +1,13 @@
+package com.autodev.planning;
+import com.autodev.task.*;import com.fasterxml.jackson.core.type.TypeReference;import com.fasterxml.jackson.databind.ObjectMapper;import org.springframework.http.HttpStatus;import org.springframework.stereotype.Service;import org.springframework.web.server.ResponseStatusException;import java.io.IOException;import java.util.*;
+@Service public class TaskPlannerService {
+ private final TaskRepository tasks;private final ObjectMapper mapper;public TaskPlannerService(TaskRepository t,ObjectMapper m){tasks=t;mapper=m;}
+ public List<TaskPlanItem> plan(UUID projectId){List<TaskEntity> all=tasks.findByProjectIdOrderByCreatedAtAsc(projectId);if(all.isEmpty())return List.of();Map<String,TaskEntity> byId=new HashMap<>();Map<String,List<String>> deps=new HashMap<>();Map<String,Integer> degree=new HashMap<>();Map<String,List<String>> dependents=new HashMap<>();
+  for(TaskEntity t:all){if(byId.put(t.getExternalId(),t)!=null)throw new ResponseStatusException(HttpStatus.CONFLICT,"Duplicate task ID: "+t.getExternalId());List<String> pre=parse(t);deps.put(t.getExternalId(),pre);degree.put(t.getExternalId(),pre.size());}
+  for(var e:deps.entrySet())for(String pre:e.getValue()){if(!byId.containsKey(pre))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Task "+e.getKey()+" depends on missing task "+pre);dependents.computeIfAbsent(pre,k->new ArrayList<>()).add(e.getKey());}
+  Comparator<TaskEntity> cmp=Comparator.comparingInt(TaskEntity::getPriority).thenComparing(TaskEntity::getCreatedAt).thenComparing(TaskEntity::getExternalId);PriorityQueue<TaskEntity> ready=new PriorityQueue<>(cmp);all.stream().filter(t->degree.get(t.getExternalId())==0).forEach(ready::add);List<TaskPlanItem> out=new ArrayList<>();
+  while(!ready.isEmpty()){TaskEntity t=ready.remove();String id=t.getExternalId();out.add(new TaskPlanItem(id,t.getTitle(),t.getPriority(),deps.getOrDefault(id,List.of()),out.size()+1));for(String child:dependents.getOrDefault(id,List.of())){int n=degree.compute(child,(k,v)->v-1);if(n==0)ready.add(byId.get(child));}}
+  if(out.size()!=all.size()){Set<String> unresolved=new HashSet<>(byId.keySet());out.forEach(x->unresolved.remove(x.taskId()));throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Prerequisite cycle detected among: "+String.join(", ",unresolved));}return out;
+ }
+ private List<String> parse(TaskEntity t){try{return mapper.readValue(t.getPrerequisitesJson(),new TypeReference<List<String>>(){});}catch(IOException e){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid prerequisite JSON for "+t.getExternalId());}}
+}
