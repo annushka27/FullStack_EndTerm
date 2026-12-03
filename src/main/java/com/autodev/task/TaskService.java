@@ -1,0 +1,8 @@
+package com.autodev.task;
+import com.autodev.project.ProjectService;import com.fasterxml.jackson.databind.*;import org.springframework.http.HttpStatus;import org.springframework.stereotype.Service;import org.springframework.transaction.annotation.Transactional;import org.springframework.web.server.ResponseStatusException;import java.util.*;
+@Service public class TaskService {
+ private final TaskRepository tasks;private final ProjectService projects;private final TaskJsonSchemaValidator validator;
+ public TaskService(TaskRepository t,ProjectService p,TaskJsonSchemaValidator v,ObjectMapper mapper){tasks=t;projects=p;validator=v;}
+ public List<TaskEntity> list(UUID projectId){projects.get(projectId);return tasks.findByProjectIdOrderByCreatedAtAsc(projectId);}
+ @Transactional public List<TaskEntity> importTasks(UUID projectId,JsonNode payload){projects.get(projectId);List<String> errors=validator.validate(payload);if(!errors.isEmpty())throw new ResponseStatusException(HttpStatus.BAD_REQUEST,String.join("; ",errors));List<TaskEntity> created=new ArrayList<>();Set<String> seen=new HashSet<>();for(JsonNode n:payload.path("tasks")){String id=n.path("taskId").asText("").trim();if(!seen.add(id)||tasks.existsByProjectIdAndExternalId(projectId,id))throw new ResponseStatusException(HttpStatus.CONFLICT,"Duplicate taskId: "+id);TaskEntity t=new TaskEntity();t.setProjectId(projectId);t.setExternalId(id);t.setTitle(n.path("title").asText());t.setDescription(n.path("description").asText());t.setPriority(n.path("priority").asInt(3));t.setPrerequisitesJson(n.has("prerequisites")?n.get("prerequisites").toString():"[]");t.setPatchSpecJson(n.has("changes")?n.get("changes").toString():"[]");created.add(t);}return tasks.saveAll(created);}
+}

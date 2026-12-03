@@ -1,0 +1,1 @@
+package com.autodev.task;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface TaskRepository extends JpaRepository<TaskEntity,UUID>{List<TaskEntity> findByProjectIdOrderByCreatedAtAsc(UUID projectId);boolean existsByProjectIdAndExternalId(UUID projectId,String externalId);}

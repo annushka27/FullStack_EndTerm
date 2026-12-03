@@ -1,0 +1,7 @@
+package com.autodev.task;
+import jakarta.persistence.*;import java.time.Instant;import java.util.UUID;
+@Entity @Table(name="tasks") public class TaskEntity {
+ @Id private UUID id;@Column(nullable=false) private UUID projectId;@Column(nullable=false,length=80) private String externalId;@Column(nullable=false,length=180) private String title;@Column(nullable=false,columnDefinition="CLOB") private String description;@Column(nullable=false) private int priority;@Column(nullable=false,columnDefinition="CLOB") private String prerequisitesJson="[]";@Column(nullable=false,columnDefinition="CLOB") private String patchSpecJson="[]";@Column(nullable=false) private Instant createdAt;
+ @PrePersist void insert(){if(id==null)id=UUID.randomUUID();if(createdAt==null)createdAt=Instant.now();}
+ public UUID getId(){return id;}public UUID getProjectId(){return projectId;}public void setProjectId(UUID v){projectId=v;}public String getExternalId(){return externalId;}public void setExternalId(String v){externalId=v;}public String getTitle(){return title;}public void setTitle(String v){title=v;}public String getDescription(){return description;}public void setDescription(String v){description=v;}public int getPriority(){return priority;}public void setPriority(int v){priority=v;}public String getPrerequisitesJson(){return prerequisitesJson;}public void setPrerequisitesJson(String v){prerequisitesJson=v;}public String getPatchSpecJson(){return patchSpecJson;}public void setPatchSpecJson(String v){patchSpecJson=v;}public Instant getCreatedAt(){return createdAt;}
+}
